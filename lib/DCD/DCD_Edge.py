@@ -6,6 +6,11 @@ import time
 from dataclasses import asdict, dataclass
 import random
 
+
+"""
+Setting up the variables for the DCD edge
+"""
+
 TEST = True # a test mode selector
 TEST_INTERVAL = 5
 TEST_RX_BASE = 1000
@@ -41,7 +46,9 @@ else:
 cycle_id = 0
 previous_data = {}
 
-
+"""
+Setting up the class with necersary variables for the alerts
+"""
 @dataclass
 class AlertMessage:
     nd_id: str #Router ID
@@ -58,13 +65,10 @@ class AlertMessage:
     router_status: str = "normal" #Suspicious attack or normal traffic |#NOTE changed RouterStatus to router_status(Thik the previous was mistype)
     cycle_id: int = 0
 
-def send_network_data(alert: AlertMessage) -> None:
-    """Serialize the alert to JSON and send it via UDP to the CAT server."""
-    payload = json.dumps(asdict(alert)).encode("utf-8")
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-        sock.sendto(payload, (CAT_SERVER_IP, CAT_SERVER_PORT))
-    print(f"[{NODE_ID}] Sent alert -> {alert.router_status} for {alert.fl_id}")
-
+"""
+Collectiong, proccessing and sending the network data to the DCD server
+"""
+#Collecting the network traffic from the interfaces and storing it in a dictionary for further processing.
 def collect_network_data():    
     Time_Start = time.monotonic()
     Data = {
@@ -105,45 +109,10 @@ def collect_network_data():
         sample_count = Data["interfaces"][INTERFACES[0]]["Counter"]
         if sample_count > 0 and sample_count % 10 == 0:
             elsapsed_time = time.monotonic() - Time_Start
-            print(f"Node:{NODE_ID} - Collected {sample_count} samples in {elsapsed_time:.2f} seconds.")
-            
-            
-            
-                   
+            print(f"Node:{NODE_ID} - Collected {sample_count} samples in {elsapsed_time:.2f} seconds.")                   
     return Data
-    
-    # def Send_Network_Data(Data):  # Send the collected data to the DCD server
-if TEST:
-    def TestDataGen():
-        global previous_data
-        for interface in INTERFACES:
-            rx_average = random.randint(900, 1200)
-            tx_average = random.randint(400, 600)
-            if interface not in previous_data:
-                previous_data[interface] = {
-                    "RX_Avr": rx_average, "TX_Avr": tx_average}
-                continue
-        rx_difference = rx_average - previous_data[interface]["RX_Avr"]
-        tx_difference = tx_average - previous_data[interface]["TX_Avr"]
-        send_network_data(AlertMessage(
-            nd_id=NODE_ID,
-            fl_id=interface,
-            up_num=0,
-            dn_num=0,
-            up_id=[],
-            dn_id=[],
-            rx_packets=rx_average,
-            tx_packets=tx_average,
-            rx_change=rx_difference,
-            tx_change=tx_difference,
-            router_status="Test",
-            cycle_id=cycle_id
-        ))
-        previous_data[interface]["RX_Avr"] = rx_average
-        previous_data[interface]["TX_Avr"] = tx_average
-        
-    pass
 
+#Calculating the average values of received and transmitted packets for each interface, comparing them with previous averages, and sending alerts if the differences exceed a defined threshold.
 def DataCalculation():
     global previous_data, cycle_id
     cycle_id +=1
@@ -184,17 +153,6 @@ def DataCalculation():
                 "RX_Avr": Curent_RX_Avr,
                 "TX_Avr": Current_TX_Avr,
             }
-            ''' #NOTE Dont think we need to send data here
-            send_network_data(AlertMessage(  
-                nd_id=NODE_ID,
-                fl_id=f"{NODE_ID}-{interface}",
-                up_num=0,
-                dn_num=0,
-                up_id=[],
-                dn_id=[],
-                router_status="normal",
-                cycle_id=0
-            )) '''
             continue
         
         # Maby use abs 
@@ -221,7 +179,7 @@ def DataCalculation():
         
         send_network_data(AlertMessage(
             nd_id=NODE_ID,
-            fl_id=f"{NODE_ID}-{interface}",
+            fl_id=interface,
             up_num=0,
             dn_num=0,
             up_id=[],
@@ -245,6 +203,48 @@ def DataCalculation():
         
     return Resultes
 
+#Sharing the data with the DCD server by serializing the alert message to JSON and sending it via UDP to the CAT server.
+def send_network_data(alert: AlertMessage) -> None:
+    """Serialize the alert to JSON and send it via UDP to the CAT server."""
+    payload = json.dumps(asdict(alert)).encode("utf-8")
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.sendto(payload, (CAT_SERVER_IP, CAT_SERVER_PORT))
+    print(f"[{NODE_ID}] Sent alert -> {alert.router_status} for {alert.fl_id}")
+    
+    # def Send_Network_Data(Data):  # Send the collected data to the DCD server
+if TEST:
+    def TestDataGen():
+        global previous_data
+        for interface in INTERFACES:
+            rx_average = random.randint(900, 1200)
+            tx_average = random.randint(400, 600)
+            if interface not in previous_data:
+                previous_data[interface] = {
+                    "RX_Avr": rx_average, "TX_Avr": tx_average}
+                continue
+            rx_difference = rx_average - previous_data[interface]["RX_Avr"]
+            tx_difference = tx_average - previous_data[interface]["TX_Avr"]
+            send_network_data(AlertMessage(
+                nd_id=NODE_ID,
+                fl_id=interface,
+                up_num=0,
+                dn_num=0,
+                up_id=[],
+                dn_id=[],
+                rx_packets=rx_average,
+                tx_packets=tx_average,
+                rx_change=rx_difference,
+                tx_change=tx_difference,
+                router_status="Test",
+                cycle_id=cycle_id
+                ))
+            previous_data[interface]["RX_Avr"] = rx_average
+            previous_data[interface]["TX_Avr"] = tx_average
+        
+    pass
+
+
+
 '''
 if __name__ == "__main__":
     print("Name: ", NODE_ID)
@@ -253,7 +253,6 @@ if __name__ == "__main__":
 #'''
  # run continuously 
 if __name__ == "__main__":
-
     print(f"Starting DCD edge program")
     print(f"Node: {NODE_ID}")
     print(f"Interfaces: {INTERFACES}")
