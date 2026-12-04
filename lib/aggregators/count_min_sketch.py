@@ -38,4 +38,3 @@ class CountMinSketch(Aggregator):
 
     def get_data(self):
         return self.table, self.hashes
-a

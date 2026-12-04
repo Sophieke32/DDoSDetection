@@ -20,6 +20,8 @@ Use this Experiment class for now, not the one from experiment.py
 """
 class Experiment:
     outdir = os.path.abspath("results/")
+    external_benign = 10
+    external_malicious = 10
     phases = [(20, 50), (20, 500), (20, 50)]
     sketch = []
     poll_interval = 1.0
@@ -53,8 +55,8 @@ class Experiment:
 
         external = ExternalBehaviour(
             net,
-            topology.benign_external_hosts,
-            topology.malicious_external_hosts,
+            topology.benign_external,
+            topology.malicious_external,
             topology.edge[0],
             self.phases)
 
