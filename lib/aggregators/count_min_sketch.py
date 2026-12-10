@@ -1,7 +1,7 @@
 import math
 import numpy as np
 
-from lib.aggregators.aggregator import Aggregator
+from aggregators.aggregator import Aggregator
 
 
 class CountMinSketch(Aggregator):
