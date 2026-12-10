@@ -23,8 +23,7 @@ class Edge:
 
         self.log_path = os.path.join(self.outdir, f"{self.name}_ITGRecv_log{tag}.txt")
 
-        # Truncate the stdout file on the very first start, append on restarts so
-        # messages from every phase (including crashes) are kept.
+        # a append to end of file, w write and overwrite existing
         mode = "a" if self._started_before else "w"
         self._stdout = open(os.path.join(self.outdir, f"{self.name}_ITGRecv_stdout.txt"), mode)
         self._started_before = True
@@ -34,7 +33,7 @@ class Edge:
             self._stdout.flush()
 
         self.proc = self.host.popen(["ITGRecv", "-l", self.log_path], stdout=self._stdout, stderr=subprocess.STDOUT) #Run ITGrecv command
-        
+
         self._wait_ready()
         print(f"[{self.name}] ITGRecv started, log={self.log_path}", flush=True)
 
