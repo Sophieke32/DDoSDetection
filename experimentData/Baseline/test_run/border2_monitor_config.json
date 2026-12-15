@@ -1,0 +1,21 @@
+{
+  "name": "border2",
+  "ingress_interfaces": [
+    "border2-eth3",
+    "border2-eth4",
+    "border2-eth5",
+    "border2-eth6"
+  ],
+  "all_interfaces": [
+    "border2-eth0",
+    "border2-eth1",
+    "border2-eth2",
+    "border2-eth3",
+    "border2-eth4",
+    "border2-eth5",
+    "border2-eth6"
+  ],
+  "outdir": "/home/wifi/Desktop/lib/results/test_run",
+  "sketch": {},
+  "log_interval": 1.0
+}

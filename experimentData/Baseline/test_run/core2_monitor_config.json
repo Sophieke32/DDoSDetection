@@ -1,0 +1,16 @@
+{
+  "name": "core2",
+  "ingress_interfaces": [
+    "core2-eth0",
+    "core2-eth1"
+  ],
+  "all_interfaces": [
+    "core2-eth0",
+    "core2-eth1",
+    "core2-eth2",
+    "core2-eth3"
+  ],
+  "outdir": "/home/wifi/Desktop/lib/results/test_run",
+  "sketch": {},
+  "log_interval": 1.0
+}
